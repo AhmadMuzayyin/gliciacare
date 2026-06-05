@@ -25,7 +25,7 @@
                 </svg>
             </div>
             <div class="text-center">
-                <div class="text-xl font-bold tracking-tight text-foreground">GliciaCare</div>
+                <div class="text-xl font-bold tracking-tight text-foreground">Glicia Care</div>
                 <div class="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Klinik Keperawatan
                     Mandiri</div>
             </div>
@@ -65,7 +65,7 @@
                 </div>
 
                 <button type="submit" wire:loading.attr="disabled"
-                    class="mt-2 w-full rounded-xl bg-tile-teal px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-tile-teal/25 transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60">
+                    class="mt-2 w-full rounded-xl bg-tile-teal px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-tile-teal/25 transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60 hover:cursor-pointer">
                     <span wire:loading.remove>Masuk</span>
                     <span wire:loading class="flex items-center justify-center gap-2">
                         <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -79,7 +79,7 @@
             </form>
         </div>
 
-        <p class="mt-6 text-center text-xs text-muted-foreground/50">© {{ date('Y') }} GliciaCare. All rights
+        <p class="mt-6 text-center text-xs text-muted-foreground/50">© {{ date('Y') }} Glicia Care. All rights
             reserved.</p>
     </div>
 </div>

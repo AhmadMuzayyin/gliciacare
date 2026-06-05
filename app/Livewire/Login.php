@@ -12,7 +12,9 @@ use Livewire\Component;
 class Login extends Component
 {
     public string $email = '';
+
     public string $password = '';
+
     public bool $loading = false;
 
     public function login(): void
@@ -22,7 +24,7 @@ class Login extends Component
         if (Auth::attempt(['email' => $this->email, 'password' => $this->password])) {
             session()->regenerate();
 
-            redirect()->route('app.dashboard');
+            $this->redirectRoute('app.dashboard', navigate: true);
         } else {
             $this->addError('email', 'Email atau password salah.');
             $this->loading = false;
