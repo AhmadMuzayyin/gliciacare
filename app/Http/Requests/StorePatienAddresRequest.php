@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StorePatienAddresRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return auth()->check();
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'patien_id' => ['required', 'exists:patiens,id'],
+            'provinsi_id' => ['required', 'exists:provinsis,id'],
+            'kabupaten_id' => ['required', 'exists:kabupatens,id'],
+            'kecamatan_id' => ['required', 'exists:kecamatans,id'],
+            'kelurahan_id' => ['required', 'exists:kelurahans,id'],
+        ];
+    }
+}

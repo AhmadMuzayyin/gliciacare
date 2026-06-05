@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-tile-teal: var(--tile-teal);
+  --color-tile-emerald: var(--tile-emerald);
+  --color-tile-amber: var(--tile-amber);
+  --color-tile-rose: var(--tile-rose);
+  --color-tile-violet: var(--tile-violet);
+  --color-tile-sky: var(--tile-sky);
+  --color-tile-slate: var(--tile-slate);
+  --color-tile-fuchsia: var(--tile-fuchsia);
+
+  --color-status-waiting: var(--status-waiting);
+  --color-status-progress: var(--status-progress);
+  --color-status-done: var(--status-done);
+  --color-status-failed: var(--status-failed);
+
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.985 0.005 180);
+  --foreground: oklch(0.18 0.03 200);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.03 200);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.03 200);
+
+  --primary: oklch(0.55 0.13 185);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.02 190);
+  --secondary-foreground: oklch(0.22 0.04 200);
+  --muted: oklch(0.95 0.015 190);
+  --muted-foreground: oklch(0.5 0.03 200);
+  --accent: oklch(0.92 0.04 180);
+  --accent-foreground: oklch(0.22 0.04 200);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.9 0.015 200);
+  --input: oklch(0.92 0.015 200);
+  --ring: oklch(0.55 0.13 185);
+
+  /* tile colors — Windows Phone inspired */
+  --tile-teal: oklch(0.6 0.12 190);
+  --tile-emerald: oklch(0.62 0.15 155);
+  --tile-amber: oklch(0.72 0.16 75);
+  --tile-rose: oklch(0.62 0.2 15);
+  --tile-violet: oklch(0.55 0.18 295);
+  --tile-sky: oklch(0.62 0.14 230);
+  --tile-slate: oklch(0.4 0.03 240);
+  --tile-fuchsia: oklch(0.6 0.22 330);
+
+  --status-waiting: oklch(0.75 0.15 80);
+  --status-progress: oklch(0.62 0.16 230);
+  --status-done: oklch(0.62 0.15 155);
+  --status-failed: oklch(0.6 0.22 25);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html, body {
+    height: 100%;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at -10% -20%, color-mix(in oklch, var(--tile-teal) 18%, transparent), transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, color-mix(in oklch, var(--tile-violet) 14%, transparent), transparent 60%),
+      var(--color-background);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@utility tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  color: white;
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow:
+    0 1px 0 0 color-mix(in oklch, white 25%, transparent) inset,
+    0 10px 30px -12px color-mix(in oklch, black 30%, transparent);
+}
+@utility tile-hover {
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
