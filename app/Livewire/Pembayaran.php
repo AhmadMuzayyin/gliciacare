@@ -17,23 +17,34 @@ class Pembayaran extends Component
 {
     public bool $paymentModalOpen = false;
 
-    public  $visit = 0;
+    public ?Visit $visit = null;
 
     /**
      * @var array<string, mixed>
      */
     public array $paymentForm = [
         'visit_id' => '',
-        'cost_total' => 0,
-        'payment_amount' => 0,
-        'return_amount' => 0,
+        'cost_total' => '',
+        'payment_amount' => '',
+        'return_amount' => '',
         'payment_method' => 'cash',
-        'status' => 'pending',
+        'status' => 'paid',
     ];
 
     public function openPayment(int $visitId): void
     {
-        $this->visit = Visit::query()->whereKey($visitId)->first();
+        $this->visit = Visit::query()->with(['patien', 'queue'])->find($visitId);
+
+        $existing = Payment::query()->where('visit_id', $visitId)->first();
+
+        $this->paymentForm = [
+            'visit_id'       => $visitId,
+            'cost_total'     => $existing?->cost_total ?? 0,
+            'payment_amount' => $existing?->payment_amount ?? 0,
+            'return_amount'  => $existing?->return_amount ?? 0,
+            'payment_method' => $existing?->payment_method ?? 'cash',
+            'status'         => 'paid',
+        ];
         $this->paymentModalOpen = true;
     }
 
@@ -42,11 +53,11 @@ class Pembayaran extends Component
         $this->paymentModalOpen = false;
         $this->paymentForm = [
             'visit_id' => '',
-            'cost_total' => 0,
-            'payment_amount' => 0,
-            'return_amount' => 0,
+            'cost_total' => '',
+            'payment_amount' => '',
+            'return_amount' => '',
             'payment_method' => 'cash',
-            'status' => 'pending',
+            'status' => 'paid',
         ];
     }
 
@@ -60,10 +71,9 @@ class Pembayaran extends Component
             'payment_method' => ['required', Rule::in(['cash', 'card', 'insurance'])],
             'status' => ['required', Rule::in(['pending', 'paid', 'failed'])],
         ])->validate();
-
-        $payment = new Payment;
-        $payment->fill($validated);
-        $payment->save();
+        Payment::query()
+            ->where('visit_id', $validated['visit_id'])
+            ->update($validated);
 
         $this->closePaymentModal();
     }
@@ -98,12 +108,6 @@ class Pembayaran extends Component
 
         return view('livewire.pembayaran', [
             'payments' => $payments,
-            'paymentCounts' => [
-                'paid' => $payments->where('status', 'paid')->count(),
-                'pending' => $payments->where('status', 'pending')->count(),
-                'failed' => $payments->where('status', 'failed')->count(),
-                'total' => $payments->count(),
-            ],
         ]);
     }
 }

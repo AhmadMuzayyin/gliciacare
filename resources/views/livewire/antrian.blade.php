@@ -13,13 +13,6 @@
         </div>
     </section>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-tile color="amber" label="Menunggu" :value="$queueCounts['waiting']" />
-        <x-tile color="sky" label="Diproses" :value="$queueCounts['progress']" />
-        <x-tile color="emerald" label="Selesai" :value="$queueCounts['completed']" />
-        <x-tile color="teal" label="Total Antrian" :value="$queueCounts['total']" />
-    </div>
-
     <div class="grid gap-4 xl:grid-cols-2">
         <x-panel title="Antrian Aktif">
             @if ($activeQueues->isEmpty())
@@ -47,12 +40,6 @@
                                         wire:click="setQueueStatus({{ $queue->id }}, 'in_progress')"
                                         class="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-muted">Panggil</button>
                                 @endif
-                                {{-- @if ($queue->status === 'in_progress')
-                                    <button type="button" wire:click="setQueueStatus({{ $queue->id }}, 'completed')"
-                                        class="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-muted">Selesai</button>
-                                @endif --}}
-                                {{-- <button type="button" wire:click="setQueueStatus({{ $queue->id }}, 'waiting')"
-                                    class="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-muted">Waiting</button> --}}
                                 <button type="button" wire:click="deleteQueue({{ $queue->id }})"
                                     class="rounded-lg border px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/5">Hapus</button>
                             </div>

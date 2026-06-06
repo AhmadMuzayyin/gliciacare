@@ -92,12 +92,6 @@ class Antrian extends Component
         $patients = Patien::query()->latest()->get();
 
         return view('livewire.antrian', [
-            'queueCounts' => [
-                'waiting' => $queues->where('status', 'waiting')->count(),
-                'progress' => $queues->where('status', 'in_progress')->count(),
-                'completed' => $queues->where('status', 'completed')->count(),
-                'total' => $queues->count(),
-            ],
             'activeQueues' => $queues->whereIn('status', ['waiting', 'in_progress'])->values(),
             'completedQueues' => $queues->where('status', 'completed')->values(),
             'queuePatients' => $patients,

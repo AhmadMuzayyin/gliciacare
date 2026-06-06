@@ -18,8 +18,6 @@ class Kunjungan extends Component
 {
     public bool $visitModalOpen = false;
 
-    public ?int $editingVisitId = null;
-
     public ?int $visitHistoryPatientId = null;
 
     /**
@@ -34,39 +32,8 @@ class Kunjungan extends Component
         'a' => '',
         'p' => '',
         'actions' => '',
+        'visited_at' => '',
     ];
-
-    public function openCreateVisit(): void
-    {
-        $this->editingVisitId = null;
-        $this->visitForm = [
-            'patien_id' => '',
-            'queue_id' => '',
-            'date' => now()->toDateString(),
-            's' => '',
-            'o' => '',
-            'a' => '',
-            'p' => '',
-            'actions' => '',
-        ];
-        $this->visitModalOpen = true;
-    }
-
-    public function closeVisitModal(): void
-    {
-        $this->visitModalOpen = false;
-        $this->editingVisitId = null;
-        $this->visitForm = [
-            'patien_id' => '',
-            'queue_id' => '',
-            'date' => '',
-            's' => '',
-            'o' => '',
-            'a' => '',
-            'p' => '',
-            'actions' => '',
-        ];
-    }
 
     public function saveVisit(): void
     {
@@ -77,10 +44,12 @@ class Kunjungan extends Component
             'o' => ['nullable', 'string'],
             'a' => ['nullable', 'string'],
             'p' => ['nullable', 'string'],
+            'visited_at' => ['nullable', 'date'],
             'actions' => ['nullable', 'string'],
         ])->validate();
 
         $visit = new Visit;
+        $validated['status'] = 'completed';
         $visit->fill($validated);
         $visit->save();
 
@@ -94,8 +63,17 @@ class Kunjungan extends Component
             'payment_method' => 'cash',
             'status' => 'pending',
         ]);
-
-        $this->closeVisitModal();
+        $this->visitForm = [
+            'patien_id' => '',
+            'queue_id' => '',
+            'date' => '',
+            's' => '',
+            'o' => '',
+            'a' => '',
+            'p' => '',
+            'actions' => '',
+            'visited_at' => '',
+        ];
     }
 
     public function deleteVisit(int $visitId): void
@@ -115,16 +93,37 @@ class Kunjungan extends Component
 
     public function render(): View
     {
-        $visits = Visit::query()->with(['patien', 'queue', 'payment'])->latest()->get();
+        $visits = Visit::query()->with(['patien', 'queue', 'payment'])
+            ->latest()
+            ->get()
+            ->unique('patien_id')
+            ->values();
         $patients = Patien::query()->latest()->get();
-        $queues = Queue::query()->with('patien')->where('status', 'in_progress')->latest()->get();
+
+        // Ambil antrian terdepan: prioritaskan in_progress, fallback ke waiting
+        $currentQueue = Queue::query()
+            ->with('patien')
+            ->where('status', 'in_progress')
+            ->oldest()
+            ->first()
+            ?? Queue::query()
+            ->with('patien')
+            ->where('status', 'in_progress')
+            ->oldest()
+            ->first();
+
+        // Auto-fill form jika belum diisi manual
+        if ($currentQueue && empty($this->visitForm['queue_id'])) {
+            $this->visitForm['queue_id'] = $currentQueue->id;
+            $this->visitForm['patien_id'] = $currentQueue->patien_id;
+            $this->visitForm['visited_at'] = $currentQueue->scheduled_at ?? now()->toDateString();
+        }
 
         return view('livewire.kunjungan', [
             'visits' => $visits,
-            'visitPatients' => $patients,
-            'visitQueues' => $queues,
+            'currentQueue' => $currentQueue,
             'visitHistory' => $this->visitHistoryPatientId
-                ? $visits->where('patien_id', $this->visitHistoryPatientId)->values()
+                ? Visit::query()->where('patien_id', $this->visitHistoryPatientId)->latest()->get()
                 : collect(),
         ]);
     }

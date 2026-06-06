@@ -15,6 +15,7 @@ class Logout extends Component
 
         $this->redirectRoute('login', navigate: true);
     }
+
     public function render()
     {
         return view('livewire.logout');

@@ -17,16 +17,36 @@
             $user = auth()->user();
             $menu = [
                 ['route' => 'app.dashboard', 'label' => 'Dashboard', 'icon' => 'layout'],
-                ['route' => 'app.pasien', 'label' => 'Pasien', 'icon' => 'users'],
-                ['route' => 'app.antrian', 'label' => 'Antrian', 'icon' => 'queue'],
-                ['route' => 'app.kunjungan', 'label' => 'Kunjungan', 'icon' => 'visit'],
-                ['route' => 'app.pembayaran', 'label' => 'Pembayaran', 'icon' => 'payment'],
-                ['route' => 'app.laporan', 'label' => 'Laporan', 'icon' => 'report', 'admin' => true],
-                ['route' => 'app.pengguna', 'label' => 'Pengguna', 'icon' => 'user', 'admin' => true],
-                ['route' => 'app.pengaturan', 'label' => 'Pengaturan', 'icon' => 'settings', 'admin' => true],
+                ['route' => 'app.pasien', 'label' => 'Pasien', 'icon' => 'users', 'roles' => ['admin', 'staff']],
+                [
+                    'route' => 'app.antrian',
+                    'label' => 'Antrian',
+                    'icon' => 'queue',
+                    'roles' => ['admin', 'staff'],
+                ],
+                [
+                    'route' => 'app.kunjungan',
+                    'label' => 'Kunjungan',
+                    'icon' => 'visit',
+                    'roles' => ['admin', 'staff', 'dokter'],
+                ],
+                [
+                    'route' => 'app.pembayaran',
+                    'label' => 'Pembayaran',
+                    'icon' => 'payment',
+                    'roles' => ['admin', 'staff'],
+                ],
+                ['route' => 'app.laporan', 'label' => 'Laporan', 'icon' => 'report', 'roles' => ['admin']],
+                ['route' => 'app.pengguna', 'label' => 'Pengguna', 'icon' => 'user', 'roles' => ['admin']],
+                ['route' => 'app.pengaturan', 'label' => 'Pengaturan', 'icon' => 'settings', 'roles' => ['admin']],
             ];
             $menu = array_values(
-                array_filter($menu, fn($item) => !($item['admin'] ?? false) || $user?->role === 'admin'),
+                array_filter($menu, function ($item) use ($user) {
+                    if (!isset($item['roles'])) {
+                        return true;
+                    }
+                    return in_array($user?->role, $item['roles'], true);
+                }),
             );
             $settingName = $setting?->business ?? config('app.name', 'GliciaCare');
         @endphp
@@ -34,10 +54,9 @@
             <header class="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
                 <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
                     <a href="{{ route('app.dashboard') }}" wire:navigate class="flex items-center gap-2">
-                        <div
-                            class="grid h-10 w-10 place-items-center rounded-lg bg-tile-teal text-white shadow-lg shadow-teal-500/20">
+                        <div class="grid h-10 w-10 place-items-center">
                             @if ($setting?->icon)
-                                <img src="{{ $setting->icon }}" alt="Logo" class="h-6 w-6 rounded-md object-cover">
+                                <img src="{{ $setting->icon }}" alt="Logo" class="rounded-md object-cover">
                             @else
                                 <span class="text-sm font-bold">G</span>
                             @endif

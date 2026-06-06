@@ -7,9 +7,6 @@
                 <p class="mt-2 max-w-2xl text-sm text-muted-foreground">Catat kunjungan pasien, isi SOAP, dan lihat
                     riwayat pasien pada satu layar.</p>
             </div>
-            <button type="button" wire:click="openCreateVisit"
-                class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-95">Entri
-                Baru</button>
         </div>
     </section>
 
@@ -26,8 +23,8 @@
                                 <div>
                                     <div class="font-medium">{{ $visit->patien?->fullname ?? 'Tanpa nama' }}</div>
                                     <div class="text-xs text-muted-foreground">
-                                        {{ $visit->created_at?->format('d M Y H:i') }} ·
-                                        {{ $visit->actions ?: 'Tanpa tindakan' }}</div>
+                                        {{ $visit->patien->rm }}
+                                    </div>
                                 </div>
                                 <div class="flex gap-1">
                                     <button type="button" wire:click="openVisitHistory({{ $visit->patien_id }})"
@@ -44,26 +41,33 @@
 
         <x-panel class="lg:col-span-3" title="Entri Kunjungan">
             <form wire:submit.prevent="saveVisit" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <x-field label="Pasien">
-                    <select wire:model.live="visitForm.patien_id"
-                        class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">
-                        <option value="">Pilih pasien</option>
-                        @foreach ($visitPatients as $patient)
-                            <option value="{{ $patient->id }}">{{ $patient->rm }} · {{ $patient->fullname }}
-                            </option>
-                        @endforeach
-                    </select>
-                </x-field>
-                <x-field label="Antrian">
-                    <select wire:model="visitForm.queue_id"
-                        class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">
-                        <option value="">Pilih antrian</option>
-                        @foreach ($visitQueues as $queue)
-                            <option value="{{ $queue->id }}">#{{ $queue->queue_number }} ·
-                                {{ $queue->registration_code }}</option>
-                        @endforeach
-                    </select>
-                </x-field>
+                @if ($currentQueue)
+                    <div
+                        class="sm:col-span-2 rounded-2xl border bg-muted/40 px-4 py-3 text-sm flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground mb-1">
+                                Antrian Aktif</div>
+                            <div class="font-semibold text-base">
+                                #{{ $currentQueue->queue_number }} ·
+                                {{ $currentQueue->patien?->fullname ?? 'Tanpa nama' }}
+                            </div>
+                            <div class="text-xs text-muted-foreground mt-0.5">
+                                {{ $currentQueue->registration_code }} · {{ $currentQueue->patien?->rm }}
+                            </div>
+                        </div>
+                        <x-status-badge :status="$currentQueue->status" />
+                    </div>
+                @else
+                    <div
+                        class="sm:col-span-2 rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
+                        Tidak ada antrian aktif saat ini.
+                    </div>
+                @endif
+                {{-- Hidden inputs tetap dibutuhkan untuk submit form --}}
+                <input type="hidden" wire:model="visitForm.patien_id" />
+                <input type="hidden" wire:model="visitForm.queue_id" />
+                <input type="hidden" wire:model="visitForm.visited_at" />
+
                 <x-field label="S">
                     <textarea wire:model="visitForm.s" rows="3"
                         class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"></textarea>
@@ -85,11 +89,10 @@
                         class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"></textarea>
                 </x-field>
                 <div class="sm:col-span-2 flex items-center justify-end gap-2 border-t pt-4">
-                    <button type="button" wire:click="closeVisitModal"
-                        class="rounded-xl border px-4 py-2 text-sm font-medium hover:bg-muted">Batal</button>
                     <button type="submit"
-                        class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Simpan
-                        Kunjungan</button>
+                        class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:cursor-pointer">
+                        Simpan
+                    </button>
                 </div>
             </form>
         </x-panel>
@@ -112,7 +115,8 @@
                         <div class="rounded-2xl border bg-background p-4 text-sm"
                             wire:key="history-{{ $visit->id }}">
                             <div class="text-xs text-muted-foreground">
-                                {{ $visit->created_at?->format('d M Y H:i') }}</div>
+                                {{ \Carbon\Carbon::parse($visit->visited_at)->format('d F Y') }}
+                            </div>
                             <div class="mt-1 font-medium">{{ $visit->actions ?: 'Tanpa tindakan' }}</div>
                             <div class="mt-2 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                                 <div><b>S:</b> {{ $visit->s ?: '-' }}</div>

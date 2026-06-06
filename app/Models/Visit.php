@@ -14,8 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'o',
     'a',
     'p',
+    'visited_at',
+    'status',
     'actions',
 ])]
+
 class Visit extends Model
 {
     public function queue(): BelongsTo

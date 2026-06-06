@@ -22,6 +22,8 @@ return new class extends Migration
             $table->text('a')->nullable();
             $table->text('p')->nullable();
             $table->text('actions')->nullable();
+            $table->dateTime('visited_at');
+            $table->enum('status', ['waiting', 'in_progress', 'completed'])->default('waiting');
             $table->timestamps();
         });
     }

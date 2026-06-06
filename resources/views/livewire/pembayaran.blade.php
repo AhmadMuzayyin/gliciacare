@@ -7,18 +7,8 @@
                 <p class="mt-2 max-w-2xl text-sm text-muted-foreground">Catat pembayaran kunjungan pasien dan
                     pantau status lunas, pending, atau gagal.</p>
             </div>
-            <button type="button" wire:click="openCreatePayment"
-                class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-95">Tambah
-                Pembayaran</button>
         </div>
     </section>
-
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-tile color="emerald" label="Total Lunas" :value="$paymentCounts['paid']" />
-        <x-tile color="amber" label="Pending" :value="$paymentCounts['pending']" />
-        <x-tile color="rose" label="Gagal" :value="$paymentCounts['failed']" />
-        <x-tile color="teal" label="Total Transaksi" :value="$paymentCounts['total']" />
-    </div>
 
     <x-panel title="Daftar Pembayaran">
         @if ($payments->isEmpty())
@@ -36,7 +26,6 @@
                             <th class="py-2 pr-3">Kembali</th>
                             <th class="py-2 pr-3">Metode</th>
                             <th class="py-2 pr-3">Status</th>
-                            <th class="py-2 pr-3 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -48,14 +37,19 @@
                                 <td class="py-3 pr-3">Rp {{ number_format($payment->payment_amount) }}</td>
                                 <td class="py-3 pr-3">Rp {{ number_format($payment->return_amount) }}</td>
                                 <td class="py-3 pr-3 capitalize">{{ $payment->payment_method }}</td>
-                                <td class="py-3 pr-3"><x-status-badge :status="$payment->status" /></td>
                                 <td class="py-3 pr-3">
-                                    <div class="flex justify-end gap-2">
-                                        <button type="button"
-                                            wire:click="openPayment({{ $payment->visit?->id }}, 'paid')"
-                                            class="rounded-lg border px-3 py-1.5 text-xs font-medium bg-status-done/15 text-status-done border-status-done/30 hover:bg-muted cursor-pointer">
-                                            Paid
-                                        </button>
+                                    <div class="flex justify-start gap-2">
+                                        @if ($payment->status === 'paid')
+                                            <span
+                                                class="rounded-lg border px-3 py-1.5 text-xs font-medium bg-status-done/15 text-status-done border-status-done/30 hover:bg-muted cursor-pointer uppercase">
+                                                {{ $payment->status }}
+                                            </span>
+                                        @else
+                                            <button type="button" wire:click="openPayment({{ $payment->visit?->id }})"
+                                                class="rounded-lg border px-3 py-1.5 text-xs font-medium bg-status-waiting/15 text-status-waiting border-status-waiting/30 hover:bg-muted cursor-pointer uppercase">
+                                                {{ $payment->status }}
+                                            </button>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -87,41 +81,62 @@
                 <form wire:submit.prevent="savePayment" class="mt-5 space-y-4">
                     <x-field label="Kunjungan">
                         <input wire:model="paymentForm.visit_id"
-                            class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-                            value="{{ $visit?->id }}" hidden />
-                        <table class="w-full text-sm">
-                            <td class="py-2 pr-3 font-medium">Tanggal Kunjungan</td>
-                            <td class="py-2 pr-3">{{ $visit?->created_at?->format('d M Y H:i') ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 pr-3 font-medium">S</td>
-                                <td class="py-2 pr-3">
-                                    <textarea class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" rows="3" disabled>{{ $visit?->s ?? '-' }}
-                                    </textarea>
-                                </td>
+                            class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">{{ $visit?->id }}
+                        </input>
+                        <table class="w-full text-sm border-collapse">
+                            <tbody>
+                                <tr class="border-b border-border/50">
+                                    <td class="py-3 pr-4 font-semibold text-muted-foreground w-1/4">Tanggal Kunjungan
+                                    </td>
+                                    <td class="py-3 text-foreground font-medium">
+                                        {{ $visit?->created_at?->format('d M Y H:i') ?? '-' }}
+                                    </td>
+                                </tr>
 
-                                <td class="py-2 pr-3 font-medium">O</td>
-                                <td class="py-2 pr-3">
-                                    <textarea class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" rows="3" disabled>{{ $visit?->o ?? '-' }}
-                                    </textarea>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 pr-3 font-medium">A</td>
-                                <td class="py-2 pr-3">
-                                    <textarea class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" rows="3" disabled>{{ $visit?->a ?? '-' }}
-                                    </textarea>
-                                </td>
-                                <td class="py-2 pr-3 font-medium">P</td>
-                                <td class="py-2 pr-3">
-                                    <textarea class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" rows="3" disabled>{{ $visit?->p ?? '-' }}
-                                    </textarea>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="py-2 pr-3 font-medium">Actions</td>
-                                <td class="py-2 pr-3">{{ $visit?->actions ?? '-' }}</td>
-                            </tr>
+                                <tr class="border-b border-border/50">
+                                    <td class="py-4 pr-4 font-semibold text-muted-foreground valign-top align-top pt-4">
+                                        Catatan SOAP</td>
+                                    <td class="py-4">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="bg-muted/40 p-3 rounded-xl border border-border/60">
+                                                <span
+                                                    class="inline-flex items-center rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20 mb-1">S
+                                                    (Subjective)</span>
+                                                <p class="text-sm text-foreground/90 mt-1 whitespace-pre-line">
+                                                    {{ $visit?->s ?? '-' }}</p>
+                                            </div>
+                                            <div class="bg-muted/40 p-3 rounded-xl border border-border/60">
+                                                <span
+                                                    class="inline-flex items-center rounded-md bg-sky-50 px-2 py-1 text-xs font-medium text-sky-800 ring-1 ring-inset ring-sky-600/20 mb-1">O
+                                                    (Objective)</span>
+                                                <p class="text-sm text-foreground/90 mt-1 whitespace-pre-line">
+                                                    {{ $visit?->o ?? '-' }}</p>
+                                            </div>
+                                            <div class="bg-muted/40 p-3 rounded-xl border border-border/60">
+                                                <span
+                                                    class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-600/20 mb-1">A
+                                                    (Assessment)</span>
+                                                <p class="text-sm text-foreground/90 mt-1 whitespace-pre-line">
+                                                    {{ $visit?->a ?? '-' }}</p>
+                                            </div>
+                                            <div class="bg-muted/40 p-3 rounded-xl border border-border/60">
+                                                <span
+                                                    class="inline-flex items-center rounded-md bg-purple-50 px-2 py-1 text-xs font-medium text-purple-800 ring-1 ring-inset ring-purple-600/20 mb-1">P
+                                                    (Plan)</span>
+                                                <p class="text-sm text-foreground/90 mt-1 whitespace-pre-line">
+                                                    {{ $visit?->p ?? '-' }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td class="py-3 pr-4 font-semibold text-muted-foreground align-top pt-3">Tindakan
+                                        (Actions)</td>
+                                    <td class="py-3 text-foreground whitespace-pre-line">{{ $visit?->actions ?? '-' }}
+                                    </td>
+                                </tr>
+                            </tbody>
                         </table>
                     </x-field>
                     <div class="grid gap-4 sm:grid-cols-2">
@@ -134,21 +149,22 @@
                                 class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" />
                         </x-field>
                     </div>
-                    <div class="rounded-xl bg-muted px-4 py-3 text-sm">Kembalian: <b>Rp
-                            {{ number_format((int) $paymentForm['return_amount']) }}</b></div>
+                    <div class="rounded-xl bg-muted px-4 py-3 text-sm">
+                        Kembalian: <b>Rp {{ number_format((int) $paymentForm['return_amount']) }}</b>
+                    </div>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <input wire:model="paymentForm.payment_method"
                             class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" value="cash"
                             hidden />
                         <input wire:model="paymentForm.status"
-                            class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-                            value="paid" hidden />
+                            class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" value="paid"
+                            hidden />
                     </div>
                     <div class="flex items-center justify-end gap-2 border-t pt-4">
                         <button type="button" wire:click="closePaymentModal"
-                            class="rounded-xl border px-4 py-2 text-sm font-medium hover:bg-muted">Batal</button>
+                            class="rounded-xl border px-4 py-2 text-sm font-medium hover:bg-muted hover:cursor-pointer">Batal</button>
                         <button type="submit"
-                            class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Simpan</button>
+                            class="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:cursor-pointer">Simpan</button>
                     </div>
                 </form>
             </div>

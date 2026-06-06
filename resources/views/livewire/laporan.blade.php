@@ -41,12 +41,61 @@
         </div>
     </x-panel>
 
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <x-tile color="teal" label="Jumlah Pasien" :value="$reportCounts['patients']" />
-        <x-tile color="amber" label="Jumlah Antrian" :value="$reportCounts['queues']" />
-        <x-tile color="emerald" label="Jumlah Kunjungan" :value="$reportCounts['visits']" />
-        <x-tile color="sky" label="Total Pembayaran" :value="$reportCounts['payments']" />
-        <x-tile color="rose" label="Transaksi Pending" :value="$reportPayments->where('status', 'pending')->count()" />
+    <div class="grid gap-4 sm:grid-cols-2">
+        {{-- Export Tahunan --}}
+        <x-panel title="Export Laporan Tahunan">
+            <div class="flex items-end gap-3">
+                <x-field label="Tahun" class="flex-1">
+                    <select wire:model.live="exportYear"
+                        class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">
+                        @foreach ($availableYears as $y)
+                            <option value="{{ $y }}">{{ $y }}</option>
+                        @endforeach
+                    </select>
+                </x-field>
+                <a href="{{ route('app.laporan.export.rekap', ['year' => $exportYear]) }}" target="_blank"
+                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                </a>
+            </div>
+        </x-panel>
+
+        {{-- Export Bulanan --}}
+        <x-panel title="Export Laporan Bulanan">
+            <div class="flex items-end gap-3">
+                <x-field label="Bulan" class="flex-1">
+                    <select wire:model.live="exportMonth"
+                        class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">
+                        @foreach ($availableMonths as $m)
+                            <option value="{{ $m['value'] }}">{{ $m['label'] }}</option>
+                        @endforeach
+                    </select>
+                </x-field>
+                <x-field label="Tahun" class="flex-1">
+                    <select wire:model.live="exportMonthYear"
+                        class="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm">
+                        @foreach ($availableYears as $y)
+                            <option value="{{ $y }}">{{ $y }}</option>
+                        @endforeach
+                    </select>
+                </x-field>
+                <a href="{{ route('app.laporan.export.bulanan', ['year' => $exportMonthYear, 'month' => $exportMonth]) }}"
+                    target="_blank"
+                    class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                </a>
+            </div>
+        </x-panel>
     </div>
 
     @if ($reportJenis === 'all' || $reportJenis === 'pembayaran')

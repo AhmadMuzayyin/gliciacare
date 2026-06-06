@@ -33,11 +33,19 @@ class DatabaseSeeder extends Seeder
                 'password' => 'staff123',
             ],
         );
+        User::query()->updateOrCreate(
+            ['email' => 'layyinah@gliciacare.id'],
+            [
+                'name' => 'NS. LAYYINAH, S.KEP',
+                'role' => 'dokter',
+                'password' => 'dokter123',
+            ],
+        );
 
         Setting::query()->updateOrCreate(
             ['id' => 1],
             [
-                'icon' => 'https://ppnijaktim.org/wp-content/uploads/2020/01/logo-ppni-benar-betul-1024x1020.png',
+                'icon' => 'logo.png',
                 'business' => 'PRAKTEK KEPERAWATAN MANDIRI',
                 'owner' => 'NS. LAYYINAH, S.KEP',
                 'sip_number' => 'Nomor SIPP: 503/206/SIIP/VII/2022',

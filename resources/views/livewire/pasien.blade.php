@@ -13,13 +13,6 @@
         </div>
     </section>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-tile color="teal" label="Total Pasien" :value="$patientCounts['total']" />
-        <x-tile color="sky" label="Laki-laki" :value="$patientCounts['male']" />
-        <x-tile color="violet" label="Perempuan" :value="$patientCounts['female']" />
-        <x-tile color="emerald" label="Total Kunjungan" :value="$patientCounts['visits']" />
-    </div>
-
     <x-panel title="Daftar Pasien">
         <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="text-sm text-muted-foreground">Menampilkan {{ $filteredPatients->count() }} data pasien.</div>

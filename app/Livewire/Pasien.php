@@ -181,12 +181,6 @@ class Pasien extends Component
                 ? $patients->firstWhere('id', $this->detailPatientId)
                 : null,
             'filteredPatients' => $filteredPatients,
-            'patientCounts' => [
-                'total' => $patients->count(),
-                'male' => $patients->where('gender', 'L')->count(),
-                'female' => $patients->where('gender', 'P')->count(),
-                'visits' => $patients->sum('visits_count'),
-            ],
             'locationOptions' => [
                 'provinsis' => Provinsi::query()->orderBy('name')->get(),
                 'kabupatens' => $this->patientForm['provinsi_id'] !== ''

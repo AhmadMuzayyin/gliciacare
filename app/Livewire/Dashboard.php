@@ -29,7 +29,7 @@ class Dashboard extends Component
             'user_count' => User::query()->count(),
             'dashboard' => [
                 'patients' => Patien::query()->count(),
-                'queues' => Queue::query()->count(),
+                'queues' => Queue::query()->where('status', 'waiting')->count(),
                 'visits' => Visit::query()->count(),
                 'payments' => Payment::query()->count(),
                 'paid_total' => Payment::query()->where('status', 'paid')->sum('payment_amount'),
