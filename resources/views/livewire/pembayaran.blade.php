@@ -62,7 +62,7 @@
 
     @if ($paymentModalOpen)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-8">
-            <div class="w-full max-w-2xl rounded-3xl bg-background p-6 shadow-2xl">
+            <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-background p-6 shadow-2xl">
                 <div class="flex items-center justify-between gap-3 border-b pb-4">
                     <div>
                         <div class="text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
